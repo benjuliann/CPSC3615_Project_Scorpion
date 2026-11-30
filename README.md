@@ -6,12 +6,14 @@
 scorpion-mips-arm/
 ├── README.md
 ├── CLAUDE.md
+├── HANDOFF.md                    # status + what's left to implement
 ├── SKELETON.md                   # scaffold spec
 ├── .gitignore
 ├── mips/                         # hand-written MIPS (runs in MARS)
-│   ├── scorpion.asm              # main program
-│   ├── joints.asm                # joint table accessors
+│   ├── scorpion.asm              # main program (joint table, input loop, output)
+│   ├── joints.asm                # joint table accessors + clamp
 │   ├── pwm.asm                   # angle -> pulse width
+│   │                             # the three files are assembled together
 │   └── tests/
 │       └── test_pwm.asm
 ├── reference/                    # C version, written first, hand-translated to mips/
@@ -21,8 +23,8 @@ scorpion-mips-arm/
 │   └── tests/
 │       └── test_reference.c      # gcc tests for joints.c + pwm.c
 ├── bridge/                       # Python: controller/keyboard -> MARS -> ESP32
-│   ├── bridge.py
-│   ├── config.py
+│   ├── bridge.py                 # MARS launch/pipes done; serial + input loop TODO
+│   ├── config.py                 # SERIAL_PORT, MIPS_FILES, ...
 │   ├── requirements.txt
 │   └── tests/
 │       └── fake_esp32.py
@@ -46,3 +48,21 @@ scorpion-mips-arm/
     └── wiring/
         └── pin-table.md
 ```
+
+## Running
+
+From the repo root. Install steps: [docs/setup.md](docs/setup.md). What's left to build: [HANDOFF.md](HANDOFF.md).
+
+```
+# MIPS program: type one key + Enter (q/a base, w/s shoulder, e/d elbow,
+# r/f wrist pitch, t/g wrist roll, y/h gripper), x + Enter to quit
+java -jar tools/Mars.jar nc sm mips/scorpion.asm mips/joints.asm mips/pwm.asm
+
+# MIPS angle -> pulse test
+java -jar tools/Mars.jar nc sm mips/tests/test_pwm.asm mips/pwm.asm
+
+# Bridge (MARS launch only so far)
+python bridge/bridge.py
+```
+
+Don't pipe keys into MARS from Windows PowerShell 5.1: the first key is lost. Use Git Bash or type them. See [CLAUDE.md](CLAUDE.md) for the other MARS input quirks.
