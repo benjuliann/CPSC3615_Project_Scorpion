@@ -26,12 +26,18 @@ int angle_to_pulse(int angle);
 /* ---------------------------------------------------------------------------
  * Joint table  (-> .data in scorpion.asm, one .word array each)
  * Index: 0 base, 1 shoulder, 2 elbow, 3 wrist pitch, 4 wrist roll, 5 gripper
- * All joints start at 90 (center). TODO: tune min/max per joint on the arm.
+ * Calibrated on the arm. Derived from firmware/scorpion_esp32/config.h
+ * (PULSE_MIN/MAX_US_*) and START_US in scorpion_esp32.ino, using
+ * angle = (pulse - 500) * 180 / 2000, rounded inward so angle_to_pulse never
+ * goes past a firmware limit. Change them together.
+ *   start: 1500 2100  900 1500 1500  700 us
+ *   min:    550  500  500  500  500  500 us   (base 5 -> 555)
+ *   max:   2450 2500 2500 1500 2500 1200 us   (base 175 -> 2444)
  * ------------------------------------------------------------------------- */
-int current_angle[6] = { 90,  90,  90,  90,  90,  90};
-int target_angle[6]  = { 90,  90,  90,  90,  90,  90};
-int min_angle[6]     = {  0,   0,   0,   0,   0,   0};
-int max_angle[6]     = {180, 180, 180, 180, 180, 180};
+int current_angle[6] = { 90, 144,  36,  90,  90,  18};
+int target_angle[6]  = { 90, 144,  36,  90,  90,  18};
+int min_angle[6]     = {  5,   0,   0,   0,   0,   0};
+int max_angle[6]     = {175, 180, 180,  90, 180,  63};
 
 #define STEP 5      /* degrees moved per key press */
 

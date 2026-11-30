@@ -32,7 +32,7 @@ cd scorpion-mips-arm
 ## 2. MARS
 
 1. MARS 4.5 is committed at `tools/Mars.jar`. This is the path `bridge/config.py` expects. Nothing to download.
-2. Test it: `java -jar tools/Mars.jar nc mips/scorpion.asm`. It should exit with no errors.
+2. Test it: `java -jar tools/Mars.jar nc sm mips/tests/test_pwm.asm mips/pwm.asm`. It should print three `PASS` lines and exit.
 
 ## 3. Python
 
@@ -99,7 +99,7 @@ Edit `bridge/config.py` and set `SERIAL_PORT` to your COM port (e.g. `"COM5"`). 
 
 | Step | Command | Expected |
 |------|---------|----------|
-| MARS runs | `java -jar tools/Mars.jar nc mips/scorpion.asm` | Exits, no errors |
+| MARS runs | `java -jar tools/Mars.jar nc sm mips/tests/test_pwm.asm mips/pwm.asm` | Three `PASS` lines |
 | Python deps | `python -c "import serial, pygame"` | No errors |
 | C reference | `./test_reference` (after building, step 5) | Exit code 0 |
 | ESP32 replies | `python tools/protocol_check.py` | All replies match (once implemented) |
