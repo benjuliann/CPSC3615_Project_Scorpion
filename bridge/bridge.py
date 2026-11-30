@@ -16,8 +16,10 @@ Responsibilities:
 # TODO: imports (subprocess, serial, pygame for controller/keyboard, config)
 
 import queue
+import re
 import subprocess
 import threading
+import time
 import serial
 import pygame
 import config
@@ -78,17 +80,74 @@ def stop_mars(mars):
         mars.kill()
 
 
+# --- Serial / ESP32 ------------------------------------------------------------
+
+JOINT_KEYS = "qwertyasdfgh"         # keys the MIPS program understands (x = quit)
+
+
+def valid_line(line):
+    """True if line is J<0-5>:<pulse_min-pulse_max> (docs/protocol.md)."""
+    m = re.fullmatch(r"J([0-5]):(\d+)", line)
+    return bool(m) and pulse_min <= int(m.group(2)) <= pulse_max
+
+
+def open_serial():
+    """Open the ESP32 port and wait for its "Ready." (opening it resets the board)."""
+    esp = serial.Serial(config.SERIAL_PORT, config.BAUD, timeout=1)
+    deadline = time.time() + 5
+    while time.time() < deadline:
+        if esp.readline().decode(errors="replace").strip() == "Ready.":
+            break
+    return esp
+
+
+def forward(esp, line):
+    """Send one command line to the ESP32 and print its reply."""
+    esp.write((line + "\n").encode())
+    reply = esp.readline().decode(errors="replace").strip()
+    print(f"{line} -> {reply or '(no reply)'}")
+
+
 def main():
+    esp = open_serial()
     mars = start_mars()
     lines = queue.Queue()           # command lines from MARS, e.g. "J0:1555"
     threading.Thread(target=read_mars_output, args=(mars, lines), daemon=True).start()
+
+    pygame.init()
+    pygame.display.set_mode((320, 120))
+    pygame.display.set_caption("Scorpion - focus here, x/Esc quits")
+    pygame.key.set_repeat(config.KEY_REPEAT_DELAY_MS, config.KEY_REPEAT_INTERVAL_MS)
+    clock = pygame.time.Clock()
     try:
-        # TODO: open serial port
-        # TODO: main loop: read controller/keys -> send_key(mars, k),
-        #       lines.get_nowait() -> validate -> serial
-        pass
+        running = True
+        while running:
+            # TODO: controller input (main); keyboard is the backup
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    running = False
+                elif event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE or event.unicode == "x":
+                        running = False
+                    elif event.unicode and event.unicode in JOINT_KEYS:
+                        send_key(mars, event.unicode)
+
+            while True:
+                try:
+                    line = lines.get_nowait()
+                except queue.Empty:
+                    break
+                if line is None:            # MARS exited
+                    running = False
+                elif valid_line(line):
+                    forward(esp, line)
+                else:
+                    print(f"dropped bad line from MARS: {line!r}")
+            clock.tick(60)
     finally:
         stop_mars(mars)
+        esp.close()
+        pygame.quit()
 
 
 if __name__ == "__main__":

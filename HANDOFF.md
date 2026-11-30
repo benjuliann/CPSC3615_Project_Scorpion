@@ -15,15 +15,15 @@ Run commands are in [README.md](README.md#running).
 
 Servo ranges are being measured now. For each joint, record **min, max, center and home in µs**. Then:
 
-- [ ] Set `min_angle` / `max_angle` in **both** `reference/scorpion.c` and `mips/scorpion.asm` (`.data`). Keep them identical.
-- [ ] Set `PULSE_MIN_US_*` / `PULSE_MAX_US_*` in `firmware/scorpion_esp32/config.h`. The gripper's closed limit has to stop before the claw fully closes, so it doesn't stall.
+- [x] Set `min_angle` / `max_angle` in **both** `reference/scorpion.c` and `mips/scorpion.asm` (`.data`). Keep them identical.
+- [x] Set `PULSE_MIN_US_*` / `PULSE_MAX_US_*` in `firmware/scorpion_esp32/config.h`. The gripper's closed limit has to stop before the claw fully closes, so it doesn't stall.
 - [ ] Choose the home pose (used by `HOME`).
 
 Write the code below so it reads these values. Then calibration is just typing in numbers, with no code changes.
 
 ## Decisions to make (affect several parts)
 
-- [ ] **Center is 1400, not 1500.** The firmware starts every servo at 1400 µs, and the shoulder note says its center is 1400. The MIPS formula maps 90° to 1500 and assumes every joint starts at 90°. So the first key press makes the servo jump. Options:
+- [x] **Center is 1400, not 1500.** Resolved: the MIPS/C tables now start at the angles matching the firmware's `START_US` (90, 144, 36, 90, 90, 18), so the first key press is one 5° step. The angle limits are derived from `config.h` (comment in `scorpion.asm` `.data`); if you change `config.h` or `START_US`, recompute them. The firmware starts every servo at 1400 µs, and the shoulder note says its center is 1400. The MIPS formula maps 90° to 1500 and assumes every joint starts at 90°. So the first key press makes the servo jump. Options:
   - start the firmware at 1500;
   - start the MIPS table at a different angle;
   - add a per-joint offset (trim).
@@ -35,13 +35,13 @@ Write the code below so it reads these values. Then calibration is just typing i
 ## To implement
 
 ### Bridge (`bridge/`)
-- [ ] **Line check:** accept only `J<0-5>:<500-2500>` from MARS, and log and drop anything else. The unused `pulse_min` / `pulse_max` in `bridge.py` are meant for this.
-- [ ] **Serial:** open `config.SERIAL_PORT` at 115200, forward valid lines, read the `OK` / `ERR` reply for each one, and close the port on shutdown.
+- [x] **Line check:** accept only `J<0-5>:<500-2500>` from MARS, and log and drop anything else. The unused `pulse_min` / `pulse_max` in `bridge.py` are meant for this.
+- [x] **Serial:** open `config.SERIAL_PORT` at 115200, forward valid lines, read the `OK` / `ERR` reply for each one, and close the port on shutdown.
 - [ ] **Input loop (pygame):**
-  - controller first, keyboard as backup;
+  - [ ] controller first, keyboard as backup (keyboard done: pygame window, hold a key to repeat, `config.KEY_REPEAT_*`);
   - turn joint + direction into a key: `"qwerty"[joint]` for +, `"asdfgh"[joint]` for −;
   - call `send_key(mars, k)`.
-- [ ] **Shutdown:** Ctrl+C or closing the window calls `stop_mars` and closes the serial port. `main()` already calls `stop_mars` in a `finally` block.
+- [x] **Shutdown:** Ctrl+C or closing the window calls `stop_mars` and closes the serial port. `main()` already calls `stop_mars` in a `finally` block.
 - [ ] **`tests/fake_esp32.py`:** read lines and reply `OK`, so the whole PC side can be tested without the ESP32.
 
 ### Firmware (`firmware/scorpion_esp32/`)

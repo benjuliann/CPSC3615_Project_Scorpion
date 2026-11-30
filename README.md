@@ -61,7 +61,8 @@ java -jar tools/Mars.jar nc sm mips/scorpion.asm mips/joints.asm mips/pwm.asm
 # MIPS angle -> pulse test
 java -jar tools/Mars.jar nc sm mips/tests/test_pwm.asm mips/pwm.asm
 
-# Bridge (MARS launch only so far)
+# Bridge: set SERIAL_PORT in bridge/config.py, plug in the ESP32, then run.
+# Focus the pygame window; same keys (hold to repeat), x or Esc to quit.
 python bridge/bridge.py
 ```
 
