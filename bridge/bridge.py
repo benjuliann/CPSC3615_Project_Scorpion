@@ -91,6 +91,13 @@ def valid_line(line):
     return bool(m) and pulse_min <= int(m.group(2)) <= pulse_max
 
 
+def reset_esp(esp):
+    """Pulse EN low via RTS: the ESP32 reboots and setup() moves to start positions."""
+    esp.rts = True
+    time.sleep(0.1)
+    esp.rts = False
+
+
 def open_serial():
     """Open the ESP32 port, reset the board, and wait for its "Ready."."""
     # Open with DTR/RTS released: on macOS pyserial otherwise asserts both,
@@ -99,9 +106,7 @@ def open_serial():
     esp.port, esp.baudrate = config.SERIAL_PORT, config.BAUD
     esp.dtr = esp.rts = False
     esp.open()
-    esp.rts = True                  # pulse EN low -> reboot -> start positions
-    time.sleep(0.1)
-    esp.rts = False
+    reset_esp(esp)
     deadline = time.time() + 5
     while time.time() < deadline:
         if esp.readline().decode(errors="replace").strip() == "Ready.":
@@ -154,6 +159,7 @@ def main():
             clock.tick(60)
     finally:
         stop_mars(mars)
+        reset_esp(esp)              # arm back to start positions on quit
         esp.close()
         pygame.quit()
 
