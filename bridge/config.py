@@ -1,6 +1,15 @@
 """config.py - Bridge settings. Defaults; see docs/protocol.md."""
 
-SERIAL_PORT = "COM3"  # TODO set per machine
+import glob
+import sys
+
+# Windows: COMx. macOS: the ESP32's USB-serial chip shows up as /dev/cu.usbserial-* (CP210x/CH340).
+if sys.platform == "darwin":
+    _ports = sorted(glob.glob("/dev/cu.usbserial-*") + glob.glob("/dev/cu.SLAB_USBtoUART*")
+                    + glob.glob("/dev/cu.wchusbserial*"))
+    SERIAL_PORT = _ports[0] if _ports else "/dev/cu.usbserial-0001"
+else:
+    SERIAL_PORT = "COM3"  # TODO set per machine
 BAUD = 115200
 MARS_JAR = "tools/Mars.jar"  # TODO
 MIPS_FILES = ["mips/scorpion.asm", "mips/joints.asm", "mips/pwm.asm"]  # assembled together
