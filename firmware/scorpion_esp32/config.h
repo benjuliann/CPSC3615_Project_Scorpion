@@ -23,17 +23,17 @@
 // Must be tuned per servo on the real arm, and must stay within 500-2500.
 // Gripper: set the "closed" limit before the claw fully closes, so it
 // does not stall on an object.
-#define PULSE_MIN_US_BASE        550
-#define PULSE_MAX_US_BASE        2450    // Center is 1500
+#define PULSE_MIN_US_BASE        500
+#define PULSE_MAX_US_BASE        2500    // Center is 1500
 #define PULSE_MIN_US_SHOULDER    500     // Center is 1400, Increments going below 1400 = rotates towards belly, and above 1400 = rotate opposite of belly.
 #define PULSE_MAX_US_SHOULDER    2500
 #define PULSE_MIN_US_ELBOW       500
 #define PULSE_MAX_US_ELBOW       2500      // the lower the number the more it straightens, higher = bends
 #define PULSE_MIN_US_WRIST_PITCH 500
-#define PULSE_MAX_US_WRIST_PITCH 1500   // the lower the number the more it goes upwards
+#define PULSE_MAX_US_WRIST_PITCH 2500   // the lower the number the more it goes upwards
 #define PULSE_MIN_US_WRIST_ROLL  500
 #define PULSE_MAX_US_WRIST_ROLL  2500     // the lower the number it rotates clockwise when you face towards the claw.
 #define PULSE_MIN_US_GRIPPER     500     // Open
-#define PULSE_MAX_US_GRIPPER     1200    // Closed; jaws touch ~1250, so stop short to avoid stalling
+#define PULSE_MAX_US_GRIPPER     2500    // Closed; jaws touch ~1250, values above that may stall the servo
 
 #endif  // SCORPION_CONFIG_H

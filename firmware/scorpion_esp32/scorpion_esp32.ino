@@ -51,7 +51,7 @@ void loop() {
 
   int id, pulse;
   if (sscanf(line.c_str(), "J%d:%d", &id, &pulse) != 2) {
-    Serial.println("The format must be J(joint number):(500 < value < 2500)");
+    Serial.println("The format must be J(joint number):(500 <= value <= 2500)");
   } else if (id < 0 || id >= NUM_JOINTS) {
     Serial.println("The joint value isn't 0-5");
   } else if (pulse < PULSE_MIN[id] || pulse > PULSE_MAX[id]) {
