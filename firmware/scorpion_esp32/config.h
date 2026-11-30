@@ -12,12 +12,12 @@
 #define FAILSAFE_MS 2000
 
 // Servo pins: 0 base, 1 shoulder, 2 elbow, 3 wrist pitch, 4 wrist roll, 5 gripper
-#define PIN_BASE        -1  // TODO
-#define PIN_SHOULDER    -1  // TODO
-#define PIN_ELBOW       -1  // TODO
-#define PIN_WRIST_PITCH -1  // TODO
-#define PIN_WRIST_ROLL  -1  // TODO
-#define PIN_GRIPPER     -1  // TODO
+#define PIN_BASE        13  
+#define PIN_SHOULDER    14  
+#define PIN_ELBOW       27  
+#define PIN_WRIST_PITCH 26
+#define PIN_WRIST_ROLL  25
+#define PIN_GRIPPER     33
 
 // Per-joint pulse limits in microseconds.
 // Must be tuned per servo on the real arm, and must stay within 500-2500.
@@ -25,7 +25,7 @@
 // does not stall on an object.
 #define PULSE_MIN_US_BASE        500
 #define PULSE_MAX_US_BASE        2500
-#define PULSE_MIN_US_SHOULDER    500
+#define PULSE_MIN_US_SHOULDER    500     // Center is 1400, Increments going below 1400 = rotates towards belly, and above 1400 = rotate opposite of belly.
 #define PULSE_MAX_US_SHOULDER    2500
 #define PULSE_MIN_US_ELBOW       500
 #define PULSE_MAX_US_ELBOW       2500
