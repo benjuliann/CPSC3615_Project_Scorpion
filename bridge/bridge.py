@@ -92,8 +92,16 @@ def valid_line(line):
 
 
 def open_serial():
-    """Open the ESP32 port and wait for its "Ready." (opening it resets the board)."""
-    esp = serial.Serial(config.SERIAL_PORT, config.BAUD, timeout=1)
+    """Open the ESP32 port, reset the board, and wait for its "Ready."."""
+    # Open with DTR/RTS released: on macOS pyserial otherwise asserts both,
+    # which holds the ESP32 in reset (EN low) so setup() never runs.
+    esp = serial.Serial(timeout=1)
+    esp.port, esp.baudrate = config.SERIAL_PORT, config.BAUD
+    esp.dtr = esp.rts = False
+    esp.open()
+    esp.rts = True                  # pulse EN low -> reboot -> start positions
+    time.sleep(0.1)
+    esp.rts = False
     deadline = time.time() + 5
     while time.time() < deadline:
         if esp.readline().decode(errors="replace").strip() == "Ready.":
