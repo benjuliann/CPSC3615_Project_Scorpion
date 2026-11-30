@@ -13,6 +13,17 @@
 const int PINS[NUM_JOINTS] = {
   PIN_BASE, PIN_SHOULDER, PIN_ELBOW, PIN_WRIST_PITCH, PIN_WRIST_ROLL, PIN_GRIPPER
 };
+// Startup pulse (us) per joint: base, shoulder, elbow, wrist pitch, wrist roll, gripper
+const int START_US[NUM_JOINTS] = {1500, 2100, 900, 1500, 1500, 700};
+// Per-joint pulse limits (us) from config.h
+const int PULSE_MIN[NUM_JOINTS] = {
+  PULSE_MIN_US_BASE, PULSE_MIN_US_SHOULDER, PULSE_MIN_US_ELBOW,
+  PULSE_MIN_US_WRIST_PITCH, PULSE_MIN_US_WRIST_ROLL, PULSE_MIN_US_GRIPPER
+};
+const int PULSE_MAX[NUM_JOINTS] = {
+  PULSE_MAX_US_BASE, PULSE_MAX_US_SHOULDER, PULSE_MAX_US_ELBOW,
+  PULSE_MAX_US_WRIST_PITCH, PULSE_MAX_US_WRIST_ROLL, PULSE_MAX_US_GRIPPER
+};
 Servo servos[NUM_JOINTS];
 
 void setup() {
@@ -20,14 +31,14 @@ void setup() {
   for (int i = 0; i < NUM_JOINTS; i++) {
     servos[i].setPeriodHertz(50);
     servos[i].attach(PINS[i], 500, 2500);
-    servos[i].writeMicroseconds(1400);  // start centered
+    servos[i].writeMicroseconds(START_US[i]);  // per-joint start position
     delay(300);                         // stagger startup current
   }
   Serial.println("Ready.");
 }
 
 void loop() {
-  // TODO: HOME, per-joint limits from config.h, failsafe (FAILSAFE_MS)
+  // TODO: HOME, failsafe (FAILSAFE_MS)
   if (!Serial.available()) return;
   String line = Serial.readStringUntil('\n');
   line.trim();
@@ -43,7 +54,7 @@ void loop() {
     Serial.println("The format must be J(joint number):(500 < value < 2500)");
   } else if (id < 0 || id >= NUM_JOINTS) {
     Serial.println("The joint value isn't 0-5");
-  } else if (pulse < 500 || pulse > 2500) {
+  } else if (pulse < PULSE_MIN[id] || pulse > PULSE_MAX[id]) {
     Serial.println("The value is out of range");
   } else {
     servos[id].writeMicroseconds(pulse);
