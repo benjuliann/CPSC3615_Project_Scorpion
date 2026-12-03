@@ -9,7 +9,6 @@
 
 #define BAUD_RATE   115200
 #define NUM_JOINTS  6
-#define FAILSAFE_MS 2000
 
 // Servo pins: 0 base, 1 shoulder, 2 elbow, 3 wrist pitch, 4 wrist roll, 5 gripper
 #define PIN_BASE        13  
