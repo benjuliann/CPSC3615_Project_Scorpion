@@ -136,7 +136,8 @@ python bridge/bridge.py
 1. The bridge opens the COM port (without resetting the ESP32), waits for `PING` -> `OK`, sends `HOME` (**the servos slowly move to their start positions**, claw first), then starts MARS (about 1 s).
 2. A small pygame window opens. **Click it**; keys only register while it has focus.
 3. Tap one key at a time first. Each press prints the command and the ESP32's reply, e.g. `J0:1555 -> OK`. Hold a key to repeat (timing: `KEY_REPEAT_*` in `bridge/config.py`).
-4. Press `x` or `Esc`, or close the window, to quit. The bridge stops MARS, sends `HOME` (the arm slowly returns to its start position, claw first), then closes the port.
+4. Press `z` to send the arm back to its start position without quitting (MARS restarts, about 1 s).
+5. Press `x` or `Esc`, or close the window, to quit. The bridge stops MARS, sends `HOME` (the arm slowly returns to its start position, claw first), then closes the port.
 
 | Key (+ / −) | Joint |
 |-------------|-------|
@@ -157,7 +158,26 @@ Troubleshooting:
 
 ## 8. Controller
 
-Not implemented yet; use the keyboard (section 7). When it is, plug in or pair the controller before starting the bridge.
+An Xbox controller is the main input; the keyboard (section 7) is the backup. Plug in or pair it before or after starting the bridge; it prints `controller connected: ...`. It works even when the pygame window doesn't have focus.
+
+| Controller | Joint | Keys sent |
+|------------|-------|-----------|
+| Left stick left / right | base | `q` / `a` |
+| Left stick up / down | shoulder | `s` / `w` |
+| Right stick up / down | elbow | `e` / `d` |
+| LB / LT | wrist pitch | `f` / `r` |
+| RB / RT | wrist roll | `g` / `t` |
+| A / B | gripper open / close | `h` / `y` |
+| Y | reset: slowly move the arm to its start position (keeps running) | `z` |
+| X | quit | |
+
+Every joint input above repeats while held, at the same rate as a held key. While a joint key is held on the keyboard, controller movement is ignored. If a joint moves the wrong way, swap its two keys in `CONTROLLER_*` in `bridge/config.py`.
+
+During a reset (Y or `z`) the arm homes before MARS restarts; buttons and keys pressed meanwhile are ignored.
+
+Troubleshooting:
+
+- **No `controller connected` line**: check it shows under *Game Controllers* (`joy.cpl`), then replug it or restart the bridge. The keyboard still works.
 
 ## Safety before powering the arm
 
@@ -176,3 +196,4 @@ Not implemented yet; use the keyboard (section 7). When it is, plug in or pair t
 | ESP32 port | `python -m serial.tools.list_ports -v` | Lists the CP210x COM port |
 | ESP32 replies | `PING` in the serial monitor (step 4) | `OK` |
 | Whole system | `python bridge/bridge.py`, press `q` | `J0:1555 -> OK`, base moves |
+| Controller | `python bridge/bridge.py`, push the left stick left | `controller connected: ...`, then `J0:1555 -> OK` |

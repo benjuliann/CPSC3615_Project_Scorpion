@@ -5,7 +5,7 @@
 ## Overview
 
 ```
-keyboard -> bridge.py -> (stdin) MARS running scorpion.asm -> (stdout command lines)
+controller/keyboard -> bridge.py -> (stdin) MARS running scorpion.asm -> (stdout command lines)
          -> bridge.py -> (USB serial, 115200) -> ESP32 firmware -> servo PWM (50 Hz)
 ```
 
