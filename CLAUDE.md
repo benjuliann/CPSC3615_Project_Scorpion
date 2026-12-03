@@ -69,3 +69,22 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
+## Project Context
+
+Robotic arm (6 servos) whose control logic is written in **MIPS assembly**, run in the **MARS** simulator, with commands forwarded to an **ESP32** that drives the servos.
+
+Pipeline:
+
+```
+controller/keyboard -> bridge/bridge.py -> (stdin) MARS running mips/scorpion.asm
+  -> (stdout command lines) -> bridge.py -> (USB serial, 115200) -> ESP32 firmware -> servo PWM
+```
+
+- `reference/*.c`: C version, written first; `mips/*.asm` is hand-translated from it. Keep the two in sync.
+- `mips/`: the real program. Must run in MARS (`java -jar tools/Mars.jar nc sm mips/scorpion.asm mips/joints.asm mips/pwm.asm`), so only MARS-supported instructions and syscalls. `scorpion.asm` alone won't assemble; it needs the other two files.
+- MARS `nc` input quirk: read_char (syscall 12) reads a whole line and returns its first char. Send one key per line (`q\n`); an empty line or closed stdin crashes MARS, so quit with `x\n`. MARS prints a blank line on exit.
+- Don't pipe keys into MARS from Windows PowerShell 5.1: it prepends a UTF-8 BOM to piped input, so the first key is lost (changing `$OutputEncoding` doesn't fix it). Use Git Bash (`printf 'q\nx\n' | java ...`) or type keys interactively. Python `subprocess` (the bridge) is not affected.
+- `bridge/`: Python glue. Launches MARS, feeds input, validates output lines, forwards them to the ESP32.
+- `firmware/scorpion_esp32/`: Arduino/PlatformIO sketch on the ESP32.
+- `docs/protocol.md` is the source of truth for the serial message format.
