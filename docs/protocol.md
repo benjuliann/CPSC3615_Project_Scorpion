@@ -43,7 +43,7 @@ Bridge -> ESP32, one command per line:
 | Command            | Meaning                                  | Example      |
 |--------------------|------------------------------------------|--------------|
 | `J<id>:<pulse_us>` | Set joint `<id>` to pulse width in µs    | `J1:1500\n`  |
-| `HOME`             | Move all joints to home position         | `HOME\n`     |
+| `HOME`             | Move all joints to home position slowly, one at a time from J5 (gripper) to J0 (base); replies `OK` when done | `HOME\n`     |
 | `PING`             | Status request                           | `PING\n`     |
 
 ### Pulse range

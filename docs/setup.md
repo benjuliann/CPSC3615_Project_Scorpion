@@ -133,10 +133,10 @@ With the servo supply on, the ESP32 plugged in, and the serial monitor closed:
 python bridge/bridge.py
 ```
 
-1. The bridge opens the COM port (this resets the ESP32, so **the servos move to their start positions**), waits for `Ready.`, then starts MARS (about 1 s).
+1. The bridge opens the COM port (without resetting the ESP32), waits for `PING` -> `OK`, sends `HOME` (**the servos slowly move to their start positions**, claw first), then starts MARS (about 1 s).
 2. A small pygame window opens. **Click it**; keys only register while it has focus.
 3. Tap one key at a time first. Each press prints the command and the ESP32's reply, e.g. `J0:1555 -> OK`. Hold a key to repeat (timing: `KEY_REPEAT_*` in `bridge/config.py`).
-4. Press `x` or `Esc`, or close the window, to quit. The bridge stops MARS and closes the port.
+4. Press `x` or `Esc`, or close the window, to quit. The bridge stops MARS, sends `HOME` (the arm slowly returns to its start position, claw first), then closes the port.
 
 | Key (+ / −) | Joint |
 |-------------|-------|

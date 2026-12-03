@@ -11,6 +11,10 @@
 #define NUM_JOINTS  6
 #define FAILSAFE_MS 2000
 
+// HOME speed: each joint moves HOME_STEP_US every HOME_STEP_MS (20/20 = 1000 us/s)
+#define HOME_STEP_US 20
+#define HOME_STEP_MS 20
+
 // Servo pins: 0 base, 1 shoulder, 2 elbow, 3 wrist pitch, 4 wrist roll, 5 gripper
 #define PIN_BASE        13  
 #define PIN_SHOULDER    14  

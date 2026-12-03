@@ -92,12 +92,23 @@ def valid_line(line):
 
 
 def open_serial():
-    """Open the ESP32 port and wait for its "Ready." (opening it resets the board)."""
-    esp = serial.Serial(config.SERIAL_PORT, config.BAUD, timeout=1)
-    deadline = time.time() + 5
+    """Open the ESP32 port without resetting the board, and wait until it answers PING.
+
+    DTR/RTS are wired to the ESP32's reset pin. Keeping them off on open means
+    neither opening nor closing the port reboots it, so the servos never go limp.
+    """
+    esp = serial.Serial(timeout=1)
+    esp.port = config.SERIAL_PORT
+    esp.baudrate = config.BAUD
+    esp.dtr = False
+    esp.rts = False
+    esp.open()
+    deadline = time.time() + 5      # in case the board is still booting
     while time.time() < deadline:
-        if esp.readline().decode(errors="replace").strip() == "Ready.":
+        esp.write(b"PING\n")
+        if esp.readline().decode(errors="replace").strip() == "OK":
             break
+    esp.reset_input_buffer()        # drop any extra OK / "Ready." lines
     return esp
 
 
@@ -108,8 +119,17 @@ def forward(esp, line):
     print(f"{line} -> {reply or '(no reply)'}")
 
 
+def home(esp):
+    """Send HOME and wait while the ESP32 slowly moves the arm to its start position."""
+    print("Homing...")
+    esp.timeout = 30                # worst case ~12 s (6 joints x 2000 us at 1000 us/s)
+    forward(esp, "HOME")
+    esp.timeout = 1
+
+
 def main():
     esp = open_serial()
+    home(esp)                       # no reset any more, so sync the arm with MIPS's start angles
     mars = start_mars()
     lines = queue.Queue()           # command lines from MARS, e.g. "J0:1555"
     threading.Thread(target=read_mars_output, args=(mars, lines), daemon=True).start()
@@ -146,6 +166,7 @@ def main():
             clock.tick(60)
     finally:
         stop_mars(mars)
+        home(esp)
         esp.close()
         pygame.quit()
 
