@@ -62,7 +62,9 @@ java -jar tools/Mars.jar nc sm mips/scorpion.asm mips/joints.asm mips/pwm.asm
 java -jar tools/Mars.jar nc sm mips/tests/test_pwm.asm mips/pwm.asm
 
 # Bridge: set SERIAL_PORT in bridge/config.py, plug in the ESP32, then run.
-# Focus the pygame window; same keys (hold to repeat), x or Esc to quit.
+# Xbox controller is the main input (chart: docs/setup.md section 8).
+# Keyboard backup: focus the pygame window; same keys (hold to repeat),
+# z to reset to the start position, x or Esc to quit.
 python bridge/bridge.py
 ```
 
