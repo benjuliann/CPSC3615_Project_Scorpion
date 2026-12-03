@@ -5,7 +5,7 @@
 ## Overview
 
 ```
-keyboard -> bridge.py -> (stdin) MARS running scorpion.asm -> (stdout command lines)
+controller/keyboard -> bridge.py -> (stdin) MARS running scorpion.asm -> (stdout command lines)
          -> bridge.py -> (USB serial, 115200) -> ESP32 firmware -> servo PWM (50 Hz)
 ```
 
@@ -43,7 +43,7 @@ Bridge -> ESP32, one command per line:
 | Command            | Meaning                                  | Example      |
 |--------------------|------------------------------------------|--------------|
 | `J<id>:<pulse_us>` | Set joint `<id>` to pulse width in µs    | `J1:1500\n`  |
-| `HOME`             | Move all joints to home position         | `HOME\n`     |
+| `HOME`             | Move all joints to home position slowly, one at a time from J5 (gripper) to J0 (base); replies `OK` when done | `HOME\n`     |
 | `PING`             | Status request                           | `PING\n`     |
 
 ### Pulse range
