@@ -2,3 +2,11 @@
 /scorpion
 /test_reference
 *.exe
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Per-machine editor settings
+.vscode/settings.json

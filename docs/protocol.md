@@ -63,10 +63,6 @@ pulse_us = 500 + (angle * 2000) / 180      ; angle in 0..180
 | 90    | 1500       |
 | 180   | 2500       |
 
-### Failsafe
-
-If the ESP32 gets no valid command for **N ms (default 2000)**, it **holds position**. It does not snap home unless the team decides otherwise.
-
 ## Replies
 
 The ESP32 sends exactly one reply line per command it receives:

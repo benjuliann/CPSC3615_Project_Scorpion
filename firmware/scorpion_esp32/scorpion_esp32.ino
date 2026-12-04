@@ -52,7 +52,6 @@ void setup() {
 }
 
 void loop() {
-  // TODO: failsafe (FAILSAFE_MS)
   if (!Serial.available()) return;
   String line = Serial.readStringUntil('\n');
   line.trim();

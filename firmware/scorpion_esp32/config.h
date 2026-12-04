@@ -9,7 +9,6 @@
 
 #define BAUD_RATE   115200
 #define NUM_JOINTS  6
-#define FAILSAFE_MS 2000
 
 // HOME speed: each joint moves HOME_STEP_US every HOME_STEP_MS (20/20 = 1000 us/s)
 #define HOME_STEP_US 20
