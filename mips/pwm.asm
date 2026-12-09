@@ -7,7 +7,7 @@
 #           Tested by mips/tests/test_pwm.asm.
 # =============================================================================
 
-# TODO: angle_to_pulse
+# angle_to_pulse
 #
 #   Calling convention:
 #       Argument : $a0 = angle in degrees (0-180)

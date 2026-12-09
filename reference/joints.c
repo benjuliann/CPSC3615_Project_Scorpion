@@ -16,14 +16,6 @@
  *     $v0 = result   (getters / clamp only)
  */
 
-/* TODO: get_current  - return current angle of joint */
-/* TODO: set_current  - set current angle of joint */
-/* TODO: get_target   - return target angle of joint */
-/* TODO: set_target   - set target angle of joint */
-/* TODO: get_min      - return min angle of joint */
-/* TODO: get_max      - return max angle of joint */
-/* TODO: clamp        - clamp an angle to a joint's min/max */
-
 extern int current_angle[6];
 extern int target_angle[6];
 extern int min_angle[6];

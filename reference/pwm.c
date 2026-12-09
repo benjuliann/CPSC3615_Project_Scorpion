@@ -8,7 +8,7 @@
  */
 
 /*
- * TODO: int angle_to_pulse(int angle)
+ * int angle_to_pulse(int angle)
  *
  *   angle : 0-180 degrees            (-> $a0 in MIPS)
  *   return: pulse width in us        (-> $v0 in MIPS)
