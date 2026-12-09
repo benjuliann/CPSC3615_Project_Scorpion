@@ -87,4 +87,5 @@ controller/keyboard -> bridge/bridge.py -> (stdin) MARS running mips/scorpion.as
 - Don't pipe keys into MARS from Windows PowerShell 5.1: it prepends a UTF-8 BOM to piped input, so the first key is lost (changing `$OutputEncoding` doesn't fix it). Use Git Bash (`printf 'q\nx\n' | java ...`) or type keys interactively. Python `subprocess` (the bridge) is not affected.
 - `bridge/`: Python glue. Launches MARS, feeds input, validates output lines, forwards them to the ESP32.
 - `firmware/scorpion_esp32/`: Arduino/PlatformIO sketch on the ESP32.
+- `UI/scorpion_ui.py`: standalone pygame UI that re-implements the joint logic in Python and skips MARS. Not part of the pipeline above.
 - `docs/protocol.md` is the source of truth for the serial message format.
