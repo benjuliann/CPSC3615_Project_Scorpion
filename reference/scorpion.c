@@ -1,60 +1,29 @@
 /*
- * scorpion.c - C reference for mips/scorpion.asm
- *
- * Purpose : Reference version of the main program, written first in C and
- *           then translated BY HAND into mips/scorpion.asm. Not compiled to
- *           MIPS, and not part of the running system.
- * Owner   : MIPS team
- * Run     : Optional, on a PC for checking logic, e.g.
- *               gcc reference/scorpion.c reference/joints.c reference/pwm.c
- *           Reads input chars from stdin and prints command lines to stdout, the
- *           same way the MIPS program does under MARS.
- * Protocol: see README.md
+ * scorpion.c - C version of mips/scorpion.asm, translated to MIPS by hand.
+ * Build (optional, PC only): gcc reference/scorpion.c reference/joints.c reference/pwm.c
  */
 
 #include <stdio.h>
 
-/* joints.c */
 int  get_target(int joint);
 void set_target(int joint, int angle);
 void set_current(int joint, int angle);
 int  clamp(int joint, int angle);
+int  angle_to_pulse(int angle);
 
-/* pwm.c */
-int angle_to_pulse(int angle);
-
-/* ---------------------------------------------------------------------------
- * Joint table  (-> .data in scorpion.asm, one .word array each)
- * Index: 0 base, 1 shoulder, 2 elbow, 3 wrist pitch, 4 wrist roll, 5 gripper
- * Calibrated on the arm. These min/max angles are the only per-joint
- * limits: the firmware accepts 500-2500 us on every joint (config.h).
- * Start angles match START_US in scorpion_esp32.ino (what HOME returns
- * to); change them together. Pulse = 500 + angle * 2000 / 180:
- *   start: 1500 2100  900 1500 1500  700 us
- *   min:    555  500  500  500  500  500 us
- *   max:   2444 2500 2500 1500 2500 1200 us
- * ------------------------------------------------------------------------- */
+/* Index: 0 base, 1 shoulder, 2 elbow, 3 wrist pitch, 4 wrist roll, 5 gripper
+ * Start angles must match START_US in scorpion_esp32.ino (HOME position). */
 int current_angle[6] = { 90, 144,  36,  90,  90,  18};
 int target_angle[6]  = { 90, 144,  36,  90,  90,  18};
 int min_angle[6]     = {  5,   0,   0,   0,   0,   0};
 int max_angle[6]     = {175, 180, 180,  90, 180,  63};
 
-#define STEP 5      /* degrees moved per key press */
+#define STEP 5      /* degrees per key press */
 
-/* ---------------------------------------------------------------------------
- * Strings  (-> .data in scorpion.asm, .asciiz)
- * Key for joint j is up_keys[j] (+STEP) or down_keys[j] (-STEP).
- *   q/a base, w/s shoulder, e/d elbow, r/f wrist pitch, t/g wrist roll,
- *   y/h gripper, x quits.
- * ------------------------------------------------------------------------- */
-char up_keys[]   = "qwerty";
-char down_keys[] = "asdfgh";
+char up_keys[]   = "qwerty";    /* +STEP for joint j */
+char down_keys[] = "asdfgh";    /* -STEP for joint j */
 
-/* ---------------------------------------------------------------------------
- * Input handling
- * find_key: return the index of c in keys (0-5), or -1 if not found.
- * (-> $a0 = keys address, $a1 = c, $v0 = index)
- * ------------------------------------------------------------------------- */
+/* Index of c in keys (0-5), or -1 */
 int find_key(char keys[], int c) {
     for (int i = 0; i < 6; i++) {
         if (keys[i] == c) {
@@ -64,13 +33,9 @@ int find_key(char keys[], int c) {
     return -1;
 }
 
-/* ---------------------------------------------------------------------------
- * main - main loop  (-> main: in scorpion.asm)
- * read input -> update target -> clamp -> angle-to-pulse -> output
- * ------------------------------------------------------------------------- */
 int main(void) {
     while (1) {
-        int c = getchar();                  /* MARS: syscall 12 (read char) */
+        int c = getchar();
         if (c == EOF || c == 'x') {
             break;
         }
@@ -82,21 +47,14 @@ int main(void) {
             joint = find_key(down_keys, c);
         }
         if (joint == -1) {
-            continue;                       /* ignore other chars, e.g. '\n' */
+            continue;       /* not a joint key */
         }
 
-        /* Limit clamping (joints.c) */
         int angle = clamp(joint, get_target(joint) + step);
         set_target(joint, angle);
-
-        /* Angle-to-pulse call (pwm.c) */
         int pulse = angle_to_pulse(angle);
-
-        /* Command-line output: "J<id>:<pulse_us>\n"
-         * MARS: print "J", print_int joint, print ":", print_int pulse, "\n" */
         printf("J%d:%d\n", joint, pulse);
-
         set_current(joint, angle);
     }
-    return 0;                               /* MARS: syscall 10 (exit) */
+    return 0;
 }

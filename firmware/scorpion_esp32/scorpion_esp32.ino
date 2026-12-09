@@ -1,11 +1,4 @@
-/*
- * scorpion_esp32.ino - The Scorpion: ESP32 servo firmware
- *
- * Purpose : Reads command lines over USB serial and drives the servos
- *           (50 Hz PWM). Protocol: see README.md.
- * Owner   : Firmware team
- * Run     : Build and upload with PlatformIO + Arduino Framework
- */
+// scorpion_esp32.ino - reads command lines over serial and drives the servos (protocol: README.md)
 
 #include <ESP32Servo.h>
 #include "config.h"
@@ -13,9 +6,8 @@
 const int PINS[NUM_JOINTS] = {
   PIN_BASE, PIN_SHOULDER, PIN_ELBOW, PIN_WRIST_PITCH, PIN_WRIST_ROLL, PIN_GRIPPER
 };
-// Startup pulse (us) per joint: base, shoulder, elbow, wrist pitch, wrist roll, gripper
+// Start/HOME pulse (us); must match the start angles in mips/scorpion.asm
 const int START_US[NUM_JOINTS] = {1500, 2100, 900, 1500, 1500, 700};
-// Per-joint pulse limits (us) from config.h
 const int PULSE_MIN[NUM_JOINTS] = {
   PULSE_MIN_US_BASE, PULSE_MIN_US_SHOULDER, PULSE_MIN_US_ELBOW,
   PULSE_MIN_US_WRIST_PITCH, PULSE_MIN_US_WRIST_ROLL, PULSE_MIN_US_GRIPPER
@@ -25,9 +17,9 @@ const int PULSE_MAX[NUM_JOINTS] = {
   PULSE_MAX_US_WRIST_PITCH, PULSE_MAX_US_WRIST_ROLL, PULSE_MAX_US_GRIPPER
 };
 Servo servos[NUM_JOINTS];
-int current_us[NUM_JOINTS];  // last pulse written to each joint
+int current_us[NUM_JOINTS];
 
-// Move each joint back to START_US slowly, claw (J5) to base (J0)
+// Move each joint slowly back to START_US, claw (J5) to base (J0)
 void home() {
   for (int i = NUM_JOINTS - 1; i >= 0; i--) {
     while (current_us[i] != START_US[i]) {
@@ -44,7 +36,7 @@ void setup() {
   for (int i = NUM_JOINTS - 1; i >= 0; i--) {
     servos[i].setPeriodHertz(50);
     servos[i].attach(PINS[i], 500, 2500);
-    servos[i].writeMicroseconds(START_US[i]);  // per-joint start position
+    servos[i].writeMicroseconds(START_US[i]);
     current_us[i] = START_US[i];
     delay(300);                         // stagger startup current
   }
@@ -52,7 +44,6 @@ void setup() {
 }
 
 void loop() {
-  // TODO: failsafe (FAILSAFE_MS)
   if (!Serial.available()) return;
   String line = Serial.readStringUntil('\n');
   line.trim();
