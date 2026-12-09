@@ -5,3 +5,7 @@
 
 # Python bytecode
 __pycache__/
+
+# Local environment / editor
+.venv/
+.vscode/

@@ -13,8 +13,6 @@ Responsibilities:
 - Handle shutdown cleanly (stop MARS, close serial)
 """
 
-# TODO: imports (subprocess, serial, pygame for controller/keyboard, config)
-
 import os
 import queue
 import re
