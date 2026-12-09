@@ -1,4 +1,4 @@
-"""config.py - Bridge settings. Defaults; see README.md."""
+"""config.py - bridge settings."""
 
 import pygame
 
@@ -9,11 +9,7 @@ MIPS_FILES = ["mips/scorpion.asm", "mips/joints.asm", "mips/pwm.asm"]  # assembl
 KEY_REPEAT_DELAY_MS = 250  # hold a key this long before it starts repeating
 KEY_REPEAT_INTERVAL_MS = 60  # then one 5-degree step per interval
 
-# --- Xbox controller (main input) ---------------------------------------------
-# The controller sends the same keys as the keyboard (+ key / - key per joint:
-# q/a base, w/s shoulder, e/d elbow, r/f wrist pitch, t/g wrist roll, y/h gripper).
-# Swap the two keys of a joint if it moves the wrong way.
-# Held inputs repeat with the KEY_REPEAT_* timing above.
+# Xbox controller -> the same keys as the keyboard. Swap a joint's two keys if it moves the wrong way.
 CONTROLLER_DEADZONE = 0.5  # stick/trigger must pass this fraction of full travel
 CONTROLLER_AXES = {  # (axis, direction) -> key, repeats while held
     (pygame.CONTROLLER_AXIS_LEFTX, +1): "a",  # left stick right -> base -

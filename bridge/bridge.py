@@ -1,17 +1,4 @@
-"""bridge.py - The Scorpion: keyboard -> MARS -> ESP32 bridge.
-
-Owner: Bridge team
-Run:   python bridge/bridge.py   (from repo root)
-
-Responsibilities:
-- Launch MARS headless: java -jar tools/Mars.jar nc sm <config.MIPS_FILES>
-- Read the controller (keyboard as backup) and feed input to MARS stdin
-- Read OK / ERR replies from the ESP32
-- Read command lines from MARS stdout
-- Validate each line against README.md
-- Forward valid lines to the ESP32 over USB serial (115200 baud)
-- Handle shutdown cleanly (stop MARS, close serial)
-"""
+"""bridge.py - controller/keyboard -> MARS -> ESP32. Run from the repo root: python bridge/bridge.py"""
 
 import os
 import queue
@@ -24,16 +11,15 @@ import pygame
 from pygame._sdl2 import controller
 import config
 
-pulse_min = 500 # 0 degrees (lowest arm can go)
-pulse_max = 2500 # 180 degrees (Highest point the arm can extend)
+pulse_min = 500   # 0 degrees
+pulse_max = 2500  # 180 degrees
 
-# --- MARS launch and pipes ---------------------------------------------------
-# MARS "nc" mode reads stdin one LINE per read_char and keeps only its first
-# char, so every key goes on its own line. An empty line or a closed stdin
-# crashes MARS; "x" makes the program exit cleanly. Run from the repo root.
+# MARS "nc" mode reads a whole line per read_char and keeps its first char, so
+# every key goes on its own line. An empty line or closed stdin crashes MARS;
+# "x" makes the program exit cleanly.
 
 def start_mars():
-    """Launch MARS headless on the MIPS program. Returns the Popen process."""
+    """Launch MARS headless on the MIPS program."""
     return subprocess.Popen(
         ["java", "-jar", config.MARS_JAR, "nc", "sm", *config.MIPS_FILES],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
@@ -49,7 +35,6 @@ def read_mars_output(mars, lines):
 
 
 def send_key(mars, key):
-    """Send one key to MARS, on its own line."""
     if len(key) != 1:
         raise ValueError(f"send_key needs exactly one char, got {key!r}")
     mars.stdin.write(key + "\n")
@@ -68,22 +53,20 @@ def stop_mars(mars):
         mars.kill()
 
 
-# --- Serial / ESP32 ------------------------------------------------------------
-
 JOINT_KEYS = "qwertyasdfgh"         # keys the MIPS program understands (x = quit)
 
 
 def valid_line(line):
-    """True if line is J<0-5>:<pulse_min-pulse_max> (README.md)."""
+    """True if line is J<0-5>:<pulse_min-pulse_max>."""
     m = re.fullmatch(r"J([0-5]):(\d+)", line)
     return bool(m) and pulse_min <= int(m.group(2)) <= pulse_max
 
 
 def open_serial():
-    """Open the ESP32 port without resetting the board, and wait until it answers PING.
+    """Open the ESP32 port and wait until it answers PING.
 
-    DTR/RTS are wired to the ESP32's reset pin. Keeping them off on open means
-    neither opening nor closing the port reboots it, so the servos never go limp.
+    DTR/RTS are wired to the ESP32's reset pin; keeping them off means opening
+    or closing the port doesn't reboot it (which would make the servos go limp).
     """
     esp = serial.Serial(timeout=1)
     esp.port = config.SERIAL_PORT
@@ -107,11 +90,8 @@ def forward(esp, line):
     print(f"{line} -> {reply or '(no reply)'}")
 
 
-# --- Xbox controller (main input) --------------------------------------------------
-# Uses SDL's GameController API so A/B/LB/LT... mean the same on every driver.
-
 def controller_held_keys(pad):
-    """Keys for every stick/trigger/button currently held on the controller."""
+    """Keys for every stick/trigger/button currently held (SDL GameController layout)."""
     threshold = config.CONTROLLER_DEADZONE * 32767   # axes read -32768..32767
     keys = [key for (axis, sign), key in config.CONTROLLER_AXES.items()
             if pad.get_axis(axis) * sign > threshold]
@@ -121,15 +101,15 @@ def controller_held_keys(pad):
 
 
 def keyboard_held():
-    """True while any joint key is held on the keyboard (keyboard overrides the controller)."""
+    """True while any joint key is held (keyboard overrides the controller)."""
     pressed = pygame.key.get_pressed()
     return any(pressed[pygame.key.key_code(k)] for k in JOINT_KEYS)
 
 
 def home(esp):
-    """Send HOME and wait while the ESP32 slowly moves the arm to its start position."""
+    """Send HOME and wait while the ESP32 moves the arm to its start position."""
     print("Homing...")
-    esp.timeout = 30                # worst case ~12 s (6 joints x 2000 us at 1000 us/s)
+    esp.timeout = 30                # worst case ~12 s
     waiter = threading.Thread(target=forward, args=(esp, "HOME"))
     waiter.start()
     while waiter.is_alive():        # keep the window responding, or Windows freezes it
@@ -140,7 +120,7 @@ def home(esp):
 
 
 def launch_mars():
-    """Start MARS and its stdout reader. Returns (mars, queue of command lines e.g. "J0:1555")."""
+    """Start MARS and its stdout reader. Returns (mars, queue of command lines)."""
     mars = start_mars()
     lines = queue.Queue()
     threading.Thread(target=read_mars_output, args=(mars, lines), daemon=True).start()
@@ -157,7 +137,7 @@ def reset(mars, esp):
 
 def main():
     esp = open_serial()
-    home(esp)                       # no reset any more, so sync the arm with MIPS's start angles
+    home(esp)                       # sync the arm with MIPS's start angles
     mars, lines = launch_mars()
 
     os.environ["SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS"] = "1"   # controller works without window focus
