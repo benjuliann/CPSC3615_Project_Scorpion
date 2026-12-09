@@ -1,15 +1,13 @@
-"""config.py - Bridge settings. Defaults; see docs/protocol.md."""
+"""config.py - Bridge settings. Defaults; see README.md."""
 
 import pygame
 
 SERIAL_PORT = "COM3"  # TODO set per machine
 BAUD = 115200
-MARS_JAR = "tools/Mars.jar"  # TODO
+MARS_JAR = "tools/Mars.jar"
 MIPS_FILES = ["mips/scorpion.asm", "mips/joints.asm", "mips/pwm.asm"]  # assembled together
-FAILSAFE_MS = 2000
 KEY_REPEAT_DELAY_MS = 250  # hold a key this long before it starts repeating
 KEY_REPEAT_INTERVAL_MS = 60  # then one 5-degree step per interval
-NUM_JOINTS = 6  # 0 base, 1 shoulder, 2 elbow, 3 wrist pitch, 4 wrist roll, 5 gripper
 
 # --- Xbox controller (main input) ---------------------------------------------
 # The controller sends the same keys as the keyboard (+ key / - key per joint:
@@ -35,4 +33,3 @@ CONTROLLER_HOLD_BUTTONS = {  # button -> key, repeats while held
 }
 CONTROLLER_QUIT_BUTTON = pygame.CONTROLLER_BUTTON_X
 CONTROLLER_RESET_BUTTON = pygame.CONTROLLER_BUTTON_Y  # HOME the arm, keep running
-KEY_MAP = {}  # TODO key -> joint/direction (backup input)

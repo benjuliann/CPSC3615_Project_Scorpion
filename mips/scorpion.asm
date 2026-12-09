@@ -4,12 +4,11 @@
 # Purpose : Reads input (controller or keyboard, via bridge.py) from stdin, updates the joint table, clamps
 #           angles to limits, converts angle -> pulse width, and prints
 #           command lines (e.g. "J1:1500") to stdout for bridge.py.
-# Owner   : MIPS team
 # Run     : Launched headless by bridge/bridge.py:
 #               java -jar tools/Mars.jar nc sm mips/scorpion.asm mips/joints.asm mips/pwm.asm
 #           Can also be opened and run in the MARS GUI for testing
 #           (with "assemble all files in directory" on).
-# Protocol: see docs/protocol.md
+# Protocol: see README.md
 # C ref   : reference/scorpion.c (hand-translated, not compiler output)
 # =============================================================================
 
@@ -19,13 +18,13 @@
 # -----------------------------------------------------------------------------
 # Joint table (used by joints.asm)
 # Index: 0 base, 1 shoulder, 2 elbow, 3 wrist pitch, 4 wrist roll, 5 gripper
-# Calibrated on the arm. Derived from firmware/scorpion_esp32/config.h
-# (PULSE_MIN/MAX_US_*) and START_US in scorpion_esp32.ino, using
-# angle = (pulse - 500) * 180 / 2000, rounded inward so angle_to_pulse never
-# goes past a firmware limit. Change them together.
+# Calibrated on the arm. These min/max angles are the only per-joint
+# limits: the firmware accepts 500-2500 us on every joint (config.h).
+# Start angles match START_US in scorpion_esp32.ino (what HOME returns
+# to); change them together. Pulse = 500 + angle * 2000 / 180:
 #   start: 1500 2100  900 1500 1500  700 us
-#   min:    550  500  500  500  500  500 us   (base 5 -> 555)
-#   max:   2450 2500 2500 1500 2500 1200 us   (base 175 -> 2444)
+#   min:    555  500  500  500  500  500 us
+#   max:   2444 2500 2500 1500 2500 1200 us
 # -----------------------------------------------------------------------------
         .globl current_angle, target_angle, min_angle, max_angle
 current_angle:  .word  90, 144,  36,  90,  90,  18

@@ -1,6 +1,6 @@
 /*
  * config.h - The Scorpion: firmware settings.
- * Defaults; see docs/protocol.md.
+ * Defaults; see README.md.
  * Kit: diymore ROT3U 6DOF arm, MG996 servos.
  */
 

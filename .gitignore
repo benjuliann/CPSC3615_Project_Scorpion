@@ -2,3 +2,10 @@
 /scorpion
 /test_reference
 *.exe
+
+# Python bytecode
+__pycache__/
+
+# Local environment / editor
+.venv/
+.vscode/
