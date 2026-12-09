@@ -13,7 +13,7 @@
  *   angle : 0-180 degrees            (-> $a0 in MIPS)
  *   return: pulse width in us        (-> $v0 in MIPS)
  *
- *   Integer math only, to match MIPS (see docs/protocol.md):
+ *   Integer math only, to match MIPS (see README.md):
  *       pulse_us = 500 + (angle * 2000) / 180
  *
  *   Expected: 0 -> 500, 90 -> 1500, 180 -> 2500

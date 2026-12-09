@@ -3,7 +3,7 @@ scorpion_ui.py - Scorpion arm controller UI (scorpion-mips-arm).
 
 Same behaviour as the repo docs: joint table / start angles / 5-degree step
 (reference/scorpion.c), pulse = 500 + angle*2000/180 and J<id>:<pulse> lines
-(docs/protocol.md), Xbox mapping + 0.5 deadzone + 250/60 ms hold-repeat
+(README.md), Xbox mapping + 0.5 deadzone + 250/60 ms hold-repeat
 (bridge/config.py). Keyboard backup: qwerty = joint +, asdfgh = joint -,
 Z = reset, X/Esc = quit.
 
@@ -193,7 +193,7 @@ def draw_joints(scr, F, angles, held):
         text(scr, F["s"], f"{MIN_A[j]}-{MAX_A[j]}", 1230, y + 28)
 
 def draw_log(scr, F, log):
-    text(scr, F["s"], "COMMAND LOG  (docs/protocol.md format)", 36, H - 118)
+    text(scr, F["s"], "COMMAND LOG  (README.md format)", 36, H - 118)
     for i, line in enumerate(log[-5:]):
         text(scr, F["m"], line, 36, H - 96 + i * 18, GREEN)
 

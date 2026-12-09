@@ -1,4 +1,4 @@
-"""config.py - Bridge settings. Defaults; see docs/protocol.md."""
+"""config.py - Bridge settings. Defaults; see README.md."""
 
 import pygame
 

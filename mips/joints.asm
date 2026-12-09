@@ -3,7 +3,6 @@
 #
 # Purpose : Routines for reading/writing the joint table defined in
 #           scorpion.asm (current angle, target angle, min, max per joint).
-# Owner   : MIPS team
 # C ref   : reference/joints.c (hand-translated, not compiler output)
 # Run     : Not run on its own. Assembled together with scorpion.asm:
 #               java -jar tools/Mars.jar nc sm mips/scorpion.asm mips/joints.asm mips/pwm.asm

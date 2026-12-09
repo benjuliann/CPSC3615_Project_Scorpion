@@ -2,7 +2,7 @@
  * scorpion_esp32.ino - The Scorpion: ESP32 servo firmware
  *
  * Purpose : Reads command lines over USB serial and drives the servos
- *           (50 Hz PWM). Protocol: see docs/protocol.md.
+ *           (50 Hz PWM). Protocol: see README.md.
  * Owner   : Firmware team
  * Run     : Build and upload with PlatformIO + Arduino Framework
  */

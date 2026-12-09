@@ -88,4 +88,4 @@ controller/keyboard -> bridge/bridge.py -> (stdin) MARS running mips/scorpion.as
 - `bridge/`: Python glue. Launches MARS, feeds input, validates output lines, forwards them to the ESP32.
 - `firmware/scorpion_esp32/`: Arduino/PlatformIO sketch on the ESP32.
 - `UI/scorpion_ui.py`: standalone pygame UI that re-implements the joint logic in Python and skips MARS. Not part of the pipeline above.
-- `docs/protocol.md` is the source of truth for the serial message format.
+- The "Serial protocol" section of `README.md` is the source of truth for the serial message format.

@@ -8,7 +8,7 @@ Responsibilities:
 - Read the controller (keyboard as backup) and feed input to MARS stdin
 - Read OK / ERR replies from the ESP32
 - Read command lines from MARS stdout
-- Validate each line against docs/protocol.md
+- Validate each line against README.md
 - Forward valid lines to the ESP32 over USB serial (115200 baud)
 - Handle shutdown cleanly (stop MARS, close serial)
 """
@@ -76,7 +76,7 @@ JOINT_KEYS = "qwertyasdfgh"         # keys the MIPS program understands (x = qui
 
 
 def valid_line(line):
-    """True if line is J<0-5>:<pulse_min-pulse_max> (docs/protocol.md)."""
+    """True if line is J<0-5>:<pulse_min-pulse_max> (README.md)."""
     m = re.fullmatch(r"J([0-5]):(\d+)", line)
     return bool(m) and pulse_min <= int(m.group(2)) <= pulse_max
 
